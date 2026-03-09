@@ -635,6 +635,15 @@ function StepInterview({ data, update, onNext, onBack }) {
   const [questions, setQuestions] = useState([]);
   const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [elapsedTime, setElapsedTime] = useState(0);
+  const [backendStatus, setBackendStatus] = useState("checking"); // checking → online → offline
+
+  // Check backend status on mount
+  useEffect(() => {
+    fetch("/api/backend-status")
+      .then((res) => res.json())
+      .then((data) => setBackendStatus(data.running ? "online" : "offline"))
+      .catch(() => setBackendStatus("offline"));
+  }, []);
 
   // Timer for call duration
   useEffect(() => {
@@ -771,8 +780,41 @@ function StepInterview({ data, update, onNext, onBack }) {
       </p>
 
       {/* ── Idle state ── */}
-      {status === "idle" && (
-        <>
+      {status === "idle" && backendStatus === "checking" && (
+        <div style={{ textAlign: "center", margin: "2rem 0" }}>
+          <div className="spinner" style={{ margin: "0 auto 1rem", width: 24, height: 24 }} />
+          <p style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}>Checking AI Server Status...</p>
+        </div>
+      )}
+
+      {status === "idle" && backendStatus === "offline" && (
+        <div className="animate-fade-in" style={{ padding: "1.25rem", background: "rgba(255,255,255,0.02)", border: "1px dashed var(--border-glass)", borderRadius: "var(--radius-md)", marginBottom: "1.5rem" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.75rem" }}>
+            <span style={{ fontSize: "1.2rem" }}>🎙️</span>
+            <h3 style={{ margin: 0, fontSize: "1rem" }}>AI Interviewer (Live Demo Feature)</h3>
+          </div>
+          <p style={{ color: "var(--text-secondary)", fontSize: "0.85rem", lineHeight: 1.5, marginBottom: "1rem" }}>
+            The ultra-low latency voice server is currently offline. In a live environment, this step uses Twilio Media Streams, a Go WebSocket server, and streaming STT/LLM/TTS to execute a <strong>real-time, conversational phone interview</strong> directly to your device.
+          </p>
+          <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginBottom: "1.5rem" }}>
+            <div style={{ padding: "0.5rem 0.75rem", background: "rgba(255,255,255,0.03)", borderRadius: "var(--radius-sm)", fontSize: "0.8rem", color: "var(--text-muted)" }}>
+              ✓ Evaluates tone, clarity, and authenticity
+            </div>
+            <div style={{ padding: "0.5rem 0.75rem", background: "rgba(255,255,255,0.03)", borderRadius: "var(--radius-sm)", fontSize: "0.8rem", color: "var(--text-muted)" }}>
+              ✓ Generates dynamic, contextual follow-up questions
+            </div>
+          </div>
+          <div style={{ display: "flex", gap: "0.75rem" }}>
+            <button className="btn btn-secondary" onClick={onBack}>← Back</button>
+            <button className="btn btn-primary" onClick={skipInterview} style={{ flex: 1 }}>
+              Skip to Results →
+            </button>
+          </div>
+        </div>
+      )}
+
+      {status === "idle" && backendStatus === "online" && (
+        <div className="animate-fade-in">
           <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginBottom: "1.5rem" }}>
             <div style={{ padding: "0.65rem 0.85rem", border: "1px solid var(--border-glass)", borderRadius: "var(--radius-sm)", fontSize: "0.82rem", color: "var(--text-secondary)" }}>
               📞 Will call <strong style={{ color: "var(--text-primary)" }}>{data.phone || "(no phone entered)"}</strong>
@@ -800,7 +842,7 @@ function StepInterview({ data, update, onNext, onBack }) {
               Skip — view results without call →
             </button>
           </div>
-        </>
+        </div>
       )}
 
       {/* ── Generating questions ── */}
