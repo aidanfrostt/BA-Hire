@@ -16,8 +16,8 @@
   --border-active: rgba(255, 255, 255, 0.25);
 
   --text-primary: #ffffff;
-  --text-secondary: #a0a0a0;
-  --text-muted: #555555;
+  --text-secondary: #d1d5db; /* Lighter gray for better contrast */
+  --text-muted: #9ca3af;     /* Lighter gray for muted text */
 
   --accent-primary: #ffffff;
   --accent-primary-light: #cccccc;
